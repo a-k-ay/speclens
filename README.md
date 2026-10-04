@@ -65,6 +65,9 @@ the pipeline works end to end, not as a benchmark. The misses and caveats are be
 
 ## How it works
 
+New to the code? [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) walks through each flow with one
+simple diagram at a time, plus a glossary.
+
 ```mermaid
 flowchart LR
     Q["Question"] --> CL{"Classify intent<br/>(structured output)"}

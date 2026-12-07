@@ -1,4 +1,4 @@
-# Build and test on every push and pull request.
+# Build and test on every push and pull request. The app lives in speclens-app/.
 # Tests use Testcontainers (real Postgres + pgvector in Docker, which GitHub's Ubuntu
 # runners provide) and fake AI models, so CI needs no Gemini key and costs nothing.
 name: CI
@@ -19,6 +19,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: speclens-app
     steps:
       - uses: actions/checkout@v7
 
@@ -27,6 +30,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+          cache-dependency-path: speclens-app/pom.xml
 
       # Pull the database image up front so the test log shows test time, not download time.
       - name: Pull pgvector image
@@ -40,4 +44,4 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: surefire-reports
-          path: target/surefire-reports/
+          path: speclens-app/target/surefire-reports/

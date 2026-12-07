@@ -5,6 +5,8 @@ services:
   - type: web
     name: speclens
     runtime: docker
+    # The app (Dockerfile included) is in this folder.
+    rootDir: speclens-app
     plan: free
     region: singapore
     healthCheckPath: /actuator/health

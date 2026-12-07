@@ -30,7 +30,7 @@ and migration V1 runs `CREATE EXTENSION IF NOT EXISTS vector`.
 
 1. Sign in at <https://render.com> with GitHub.
 2. **New → Blueprint**, select the `a-k-ay/speclens` repository. Render reads
-   [`render.yaml`](../render.yaml) and proposes a free Docker web service.
+   [`render.yaml`](../../render.yaml) and proposes a free Docker web service.
 3. Fill in the secret values it asks for:
 
    | Key | Value |

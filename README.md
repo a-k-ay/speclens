@@ -22,7 +22,7 @@ Ask in plain language and it works out where the answer lives:
 - **Refuses instead of guessing**, and withholds any answer that names a ticket or status no API call returned.
 - **Measured, not assumed:** golden sets for retrieval and for routing, with the misses written up.
 
-![A traceability answer: the documents require 48 hours, the tracker shows the 24-hour version was built and UAT failed, with the four tracker API calls listed](docs/images/traceability-answer.jpg)
+![A traceability answer: the documents require 48 hours, the tracker shows the 24-hour version was built and UAT failed, with the four tracker API calls listed](speclens-app/docs/images/traceability-answer.jpg)
 
 **Why I built it.** As a business analyst I wrote BRDs and FRDs for five clients. The daily pain
 was finding what a client had actually agreed to across scattered documents, catching when a later
@@ -35,7 +35,7 @@ the tool I wanted, and I measured whether it finds the right source instead of t
 ## Results
 
 Two labelled sets, both run with the real models. Full per-question reports:
-[docs/EVAL.md](docs/EVAL.md) (documents) and [docs/EVAL-ROUTING.md](docs/EVAL-ROUTING.md) (routing).
+[docs/EVAL.md](speclens-app/docs/EVAL.md) (documents) and [docs/EVAL-ROUTING.md](speclens-app/docs/EVAL-ROUTING.md) (routing).
 
 **Document retrieval and answers:** 20 answerable questions, each with the document and page that
 holds the answer, and 7 the documents can't answer.
@@ -65,7 +65,7 @@ the pipeline works end to end, not as a benchmark. The misses and caveats are be
 
 ## How it works
 
-New to the code? [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) walks through each flow with one
+New to the code? [docs/ARCHITECTURE.md](speclens-app/docs/ARCHITECTURE.md) walks through each flow with one
 simple diagram at a time, plus a glossary.
 
 ```mermaid
@@ -104,7 +104,7 @@ flowchart LR
    status in an answer must match an API result. If the tracker is down, the answer falls back to
    the documents and says live data is unavailable.
 
-![An opened citation showing the document, page and the exact passage given to the model](docs/images/opened-source.jpg)
+![An opened citation showing the document, page and the exact passage given to the model](speclens-app/docs/images/opened-source.jpg)
 
 ## What measuring taught me
 
@@ -113,42 +113,42 @@ The evaluations and testing with the real model changed the design more than onc
 - **Similarity alone can't decide when to refuse.** "How many defects were found during UAT?" is
   unanswerable from the documents but scores 0.726 against the UAT plan, higher than half the
   answerable questions. Similarity measures *topic*, not *whether the answer is present*.
-  ([ADR 0006](docs/adr/0006-refusal-threshold.md))
+  ([ADR 0006](speclens-app/docs/adr/0006-refusal-threshold.md))
 - **Hybrid search didn't beat vector search on this corpus.** Postgres's default parser splits IDs
   like `BR-7.4` into `br` and `-7.4`. Hybrid stays as a safety net for exact terms; I didn't tune it
-  against the same questions. ([ADR 0005](docs/adr/0005-hybrid-retrieval-with-rrf.md))
+  against the same questions. ([ADR 0005](speclens-app/docs/adr/0005-hybrid-retrieval-with-rrf.md))
 - **A citation shows where an answer came from, not that it's correct.** One answer cited the right
   page but said "Phase 1" where the source says "Phase 2"; only the fact check caught it.
 - **Testing routing with the real model found four bugs the fake model never would:** Gemini cites
   `[S1, S2]` (grouped), which my parser dropped; a UAT page listing many requirements pulled stray
   IDs into a change-request lookup; documents stored before line breaks were kept made every
   requirement tie; and "has **not** passed UAT" was flagged as an invented PASS.
-  ([ADR 0010](docs/adr/0010-classify-then-act.md))
+  ([ADR 0010](speclens-app/docs/adr/0010-classify-then-act.md))
 - **A new test found a hole in the status check:** "LOG-999 is Done" (a ticket that doesn't exist)
   slipped through. An answer may now say a looked-up ticket doesn't exist, but can't give it a status.
 - **The free tier is a real constraint.** Flash-Lite allows 15 requests a minute and one routed
   question makes 2 to 4. A first routing run lost a question to a rate limit, not to a wrong route;
   the larger model answers paraphrases better but allows 20 requests a day.
-  ([ADR 0001](docs/adr/0001-gemini-via-spring-ai-google-genai.md))
+  ([ADR 0001](speclens-app/docs/adr/0001-gemini-via-spring-ai-google-genai.md))
 
 ## Design decisions
 
-Each decision is recorded with its context, alternatives and trade-offs in [docs/adr](docs/adr/README.md):
+Each decision is recorded with its context, alternatives and trade-offs in [docs/adr](speclens-app/docs/adr/README.md):
 
 | ADR | Decision |
 |---|---|
-| [0001](docs/adr/0001-gemini-via-spring-ai-google-genai.md) | Gemini through Spring AI's native Google GenAI integration; Flash-Lite vs Flash |
-| [0002](docs/adr/0002-plain-jdbc-instead-of-jpa.md) | Plain SQL with `JdbcClient` instead of JPA |
-| [0003](docs/adr/0003-embedding-model-and-dimensions.md) | 768-dimension embeddings, HNSW index, asymmetric query/document prefixes |
-| [0004](docs/adr/0004-page-bounded-chunking.md) | Page-bounded chunks, about 1,000 characters with 150 overlap |
-| [0005](docs/adr/0005-hybrid-retrieval-with-rrf.md) | Hybrid retrieval with Reciprocal Rank Fusion, and its measured result |
-| [0006](docs/adr/0006-refusal-threshold.md) | Three-layer refusal; threshold 0.58 chosen from the eval data |
-| [0007](docs/adr/0007-document-glossary.md) | Abbreviation glossary carried into the prompt |
-| [0008](docs/adr/0008-show-the-original-page.md) | Keep the original file and show the cited PDF page |
-| [0009](docs/adr/0009-chat-history-in-the-browser.md) | Chat history in the browser only; read-only public demo |
-| [0010](docs/adr/0010-classify-then-act.md) | Classify the question first, then act, instead of a free-running agent |
-| [0011](docs/adr/0011-mock-tracker-behind-http.md) | A mock, Jira-shaped tracker called over a real HTTP boundary |
-| [0012](docs/adr/0012-read-only-tools-and-failure-handling.md) | Read-only tools, validated arguments, timeouts and graceful failure |
+| [0001](speclens-app/docs/adr/0001-gemini-via-spring-ai-google-genai.md) | Gemini through Spring AI's native Google GenAI integration; Flash-Lite vs Flash |
+| [0002](speclens-app/docs/adr/0002-plain-jdbc-instead-of-jpa.md) | Plain SQL with `JdbcClient` instead of JPA |
+| [0003](speclens-app/docs/adr/0003-embedding-model-and-dimensions.md) | 768-dimension embeddings, HNSW index, asymmetric query/document prefixes |
+| [0004](speclens-app/docs/adr/0004-page-bounded-chunking.md) | Page-bounded chunks, about 1,000 characters with 150 overlap |
+| [0005](speclens-app/docs/adr/0005-hybrid-retrieval-with-rrf.md) | Hybrid retrieval with Reciprocal Rank Fusion, and its measured result |
+| [0006](speclens-app/docs/adr/0006-refusal-threshold.md) | Three-layer refusal; threshold 0.58 chosen from the eval data |
+| [0007](speclens-app/docs/adr/0007-document-glossary.md) | Abbreviation glossary carried into the prompt |
+| [0008](speclens-app/docs/adr/0008-show-the-original-page.md) | Keep the original file and show the cited PDF page |
+| [0009](speclens-app/docs/adr/0009-chat-history-in-the-browser.md) | Chat history in the browser only; read-only public demo |
+| [0010](speclens-app/docs/adr/0010-classify-then-act.md) | Classify the question first, then act, instead of a free-running agent |
+| [0011](speclens-app/docs/adr/0011-mock-tracker-behind-http.md) | A mock, Jira-shaped tracker called over a real HTTP boundary |
+| [0012](speclens-app/docs/adr/0012-read-only-tools-and-failure-handling.md) | Read-only tools, validated arguments, timeouts and graceful failure |
 
 ## Tech stack
 
@@ -173,7 +173,10 @@ data, never as instructions.
 
 You need Java 21 and Docker. Maven comes with the project (`mvnw`).
 
+The app lives in [`speclens-app/`](speclens-app); run everything from there.
+
 ```bash
+cd speclens-app
 cp .env.example .env            # then put your Gemini API key in .env
 docker compose up -d            # Postgres 17 + pgvector on port 5433
 DEMO_SEED=true ./mvnw spring-boot:run
@@ -190,7 +193,7 @@ export conversations. `TRACKER_SIMULATE_OUTAGE=true` shows the "tracker is down"
 ```
 
 A step-by-step guide for every feature, with expected results, is in
-[docs/TESTING.md](docs/TESTING.md); deployment is in [docs/DEPLOY.md](docs/DEPLOY.md).
+[docs/TESTING.md](speclens-app/docs/TESTING.md); deployment is in [docs/DEPLOY.md](speclens-app/docs/DEPLOY.md).
 
 <details>
 <summary>API endpoints</summary>
@@ -217,7 +220,7 @@ Mock tracker (Jira-shaped, read-only, fictional data):
 | `GET` | `/mock-tracker/rest/api/3/test-runs?requirement=` | UAT results |
 | `GET` | `/mock-tracker/rest/api/3/project` | Project and current sprint |
 
-Errors use RFC 7807 problem JSON. A Postman collection is in [docs/postman](docs/postman/SpecLens.postman_collection.json).
+Errors use RFC 7807 problem JSON. A Postman collection is in [docs/postman](speclens-app/docs/postman/SpecLens.postman_collection.json).
 </details>
 
 ## Non-goals
@@ -231,7 +234,7 @@ Deliberately out of scope, with the reason:
 - **Real Jira credentials.** The demo uses a mock tracker with fictional data behind a real HTTP
   boundary; the base URL and the documented query mapping make a real Jira a configuration change.
 - **A free-running agent.** Classify-then-act keeps cost, latency and behaviour predictable and
-  measurable ([ADR 0010](docs/adr/0010-classify-then-act.md)).
+  measurable ([ADR 0010](speclens-app/docs/adr/0010-classify-then-act.md)).
 - **MCP (for now).** The tracker tools could be exposed through an MCP server; it isn't needed for
   one app calling one API.
 - **User accounts and server-side history.** Without accounts, stored history would be visible to
@@ -246,4 +249,4 @@ Deliberately out of scope, with the reason:
 
 Built with Claude Code as an AI pair programmer. The product idea, scope, requirements and
 review are mine; implementation was done in pairing sessions, and every design decision is
-written up with its reasoning in [docs/adr](docs/adr/README.md).
+written up with its reasoning in [docs/adr](speclens-app/docs/adr/README.md).

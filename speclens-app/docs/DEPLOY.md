@@ -12,7 +12,9 @@ preloaded (`DEMO_SEED=true`). Per-IP and daily rate limits protect the Gemini ke
 ## 1. Database: Neon
 
 1. Sign in at <https://neon.tech> and create a project, e.g. `speclens`. Pick the region
-   closest to your Render region (Singapore is closest to India).
+   closest to your Render region: Frankfurt (AWS eu-central-1) for a new setup. (The live demo's
+   database is still in Singapore, from before the move described in
+   [ADR 0013](adr/0013-deploy-region-frankfurt.md).)
 2. Open **Connection details** and switch **off** "Connection pooling" so you get the
    **direct** host (it does *not* contain `-pooler`).
    *Why:* the app sets `hnsw.iterative_scan` once per connection. The pooler runs each
@@ -30,7 +32,13 @@ and migration V1 runs `CREATE EXTENSION IF NOT EXISTS vector`.
 
 1. Sign in at <https://render.com> with GitHub.
 2. **New → Blueprint**, select the `a-k-ay/speclens` repository. Render reads
-   [`render.yaml`](../../render.yaml) and proposes a free Docker web service.
+   [`render.yaml`](../../render.yaml) and proposes a free Docker web service in the
+   **Frankfurt** region, built from the `speclens-app` folder.
+
+   **Don't pick Singapore.** The Gemini API rejects calls from servers there with
+   `400 . User location is not supported for the API use.` See
+   [ADR 0013](adr/0013-deploy-region-frankfurt.md). Render can't move a service to another
+   region later; you would have to create a new one.
 3. Fill in the secret values it asks for:
 
    | Key | Value |
@@ -43,7 +51,7 @@ and migration V1 runs `CREATE EXTENSION IF NOT EXISTS vector`.
    `UPLOAD_ENABLED=false` and `DEMO_SEED=true` are already set by the blueprint.
 4. Click **Apply**. The first build takes several minutes (Maven downloads dependencies
    inside Docker).
-5. Watch the logs. On first start you should see Flyway apply 3 migrations, then six
+5. Watch the logs. On first start you should see Flyway apply 4 migrations, then six
    `Ingested '...'` lines and `Demo project 'Northwind Freight (sample client)' ... has 6 documents`.
    Later restarts skip already-loaded files, so no extra Gemini calls.
 6. Open the `https://speclens-xxxx.onrender.com` URL. Health check: `/actuator/health`.
@@ -71,3 +79,14 @@ Pushing to `main` runs CI on GitHub and, separately, triggers a Render deploy
 
 Create a new key in Google AI Studio, update `GEMINI_API_KEY` in Render
 (Environment tab; the service restarts), then delete the old key.
+
+## If every question fails with "Embedding service failed" or "Answer generation failed"
+
+The real reason is in the Render log, not on the screen. In **Logs**, search for
+`Intent classification failed`: that line ends with Gemini's own message. Common ones:
+
+| Message | Meaning |
+|---|---|
+| `User location is not supported for the API use` | The server's region isn't served by the Gemini API; see ADR 0013 |
+| `API key not valid` | Wrong or deleted `GEMINI_API_KEY` |
+| `429` / `RESOURCE_EXHAUSTED` | Free-tier quota used up; wait or use a paid key |

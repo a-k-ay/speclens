@@ -149,6 +149,7 @@ Each decision is recorded with its context, alternatives and trade-offs in [docs
 | [0010](speclens-app/docs/adr/0010-classify-then-act.md) | Classify the question first, then act, instead of a free-running agent |
 | [0011](speclens-app/docs/adr/0011-mock-tracker-behind-http.md) | A mock, Jira-shaped tracker called over a real HTTP boundary |
 | [0012](speclens-app/docs/adr/0012-read-only-tools-and-failure-handling.md) | Read-only tools, validated arguments, timeouts and graceful failure |
+| [0013](speclens-app/docs/adr/0013-deploy-region-frankfurt.md) | Render's Frankfurt region, after Gemini stopped serving Singapore |
 
 ## Tech stack
 

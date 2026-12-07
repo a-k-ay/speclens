@@ -42,7 +42,9 @@ spring:
             # Zero temperature: answers should restate the documents, not improvise, and
             # should vary as little as possible between runs.
             temperature: 0.0
-            max-output-tokens: 600
+            # Room for the longest answers (traceability lists docs, tickets and tests). At 600,
+            # some answers ended mid-sentence; ChatAnswers logs it if the cap is ever hit again.
+            max-output-tokens: 2048
         embedding:
           api-key: ${GEMINI_API_KEY:}
           text:

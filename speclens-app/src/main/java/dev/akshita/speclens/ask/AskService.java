@@ -3,6 +3,7 @@ package dev.akshita.speclens.ask;
 import java.util.List;
 
 import dev.akshita.speclens.ai.AiUnavailableException;
+import dev.akshita.speclens.ai.ChatAnswers;
 import dev.akshita.speclens.ai.EmbeddingService;
 import dev.akshita.speclens.document.DocumentRepository;
 import dev.akshita.speclens.document.GlossaryTerm;
@@ -114,11 +115,11 @@ public class AskService {
 		log.debug("Prompt user message:\n{}", userMessage);
 		String answer;
 		try {
-			answer = chat.prompt()
+			answer = ChatAnswers.text(chat.prompt()
 					.system(GroundedPrompt.SYSTEM)
 					.user(userMessage)
 					.call()
-					.content();
+					.chatResponse());
 		}
 		catch (RuntimeException ex) {
 			throw new AiUnavailableException("Answer generation failed; please try again", ex);

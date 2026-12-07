@@ -6,6 +6,7 @@ import java.util.Map;
 
 import dev.akshita.speclens.agent.AgentResponse.Route;
 import dev.akshita.speclens.ai.AiUnavailableException;
+import dev.akshita.speclens.ai.ChatAnswers;
 import dev.akshita.speclens.ask.AskService;
 import dev.akshita.speclens.ask.Citation;
 import dev.akshita.speclens.ask.RefusalReason;
@@ -165,7 +166,7 @@ public class AgentService {
 	private static String generate(ChatClient.ChatClientRequestSpec request) {
 		String answer;
 		try {
-			answer = request.call().content();
+			answer = ChatAnswers.text(request.call().chatResponse());
 		}
 		catch (RuntimeException ex) {
 			throw new AiUnavailableException("Answer generation failed; please try again", ex);

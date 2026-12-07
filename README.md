@@ -160,7 +160,7 @@ Each decision is recorded with its context, alternatives and trade-offs in [docs
 | Agentic | Intent classification with structured output, Spring AI tool calling (`@Tool`), `RestClient` to the tracker |
 | Data | PostgreSQL 17 + pgvector 0.8 (HNSW), Postgres full-text search, Flyway migrations |
 | Documents | Apache PDFBox (text and page images), Apache POI (DOCX) |
-| Tests | JUnit 5, Testcontainers (real pgvector in Docker), fake models that drive the real tool callbacks, so CI needs no API key; 149 tests |
+| Tests | JUnit 5, Testcontainers (real pgvector in Docker), fake models that drive the real tool callbacks, so CI needs no API key; 150 tests |
 | CI / deploy | GitHub Actions; Docker (multi-stage, sized for 512 MB); Render + Neon |
 | Frontend | Plain HTML, CSS and JavaScript served by Spring Boot |
 

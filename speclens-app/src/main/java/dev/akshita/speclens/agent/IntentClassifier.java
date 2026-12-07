@@ -6,12 +6,14 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import dev.akshita.speclens.ai.ChatAnswers;
 import dev.akshita.speclens.tracker.TrackerIds;
 import dev.akshita.speclens.tracker.TrackerIds.InvalidToolArgumentException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.stereotype.Component;
 
 /**
@@ -49,7 +51,11 @@ public class IntentClassifier {
 			Set confidence between 0 and 1. Give a one-sentence reason.
 			""";
 
-	private static final Pattern TICKET = Pattern.compile("(?i)\\bLOG-\\d+\\b");
+	/** Describes the IntentClassification JSON to the model and parses its reply. */
+	private static final BeanOutputConverter<IntentClassification> FORMAT =
+			new BeanOutputConverter<>(IntentClassification.class);
+
+	private static final Pattern TICKET =Pattern.compile("(?i)\\bLOG-\\d+\\b");
 	private static final Pattern REQUIREMENT = Pattern.compile("(?i)\\b(?:BR|NFR)-\\d+(?:\\.\\d+)?\\b|\\bCR-?\\s?\\d{1,3}\\b");
 
 	private final ChatClient chat;
@@ -61,7 +67,14 @@ public class IntentClassifier {
 	public IntentClassification classify(String question) {
 		IntentClassification raw;
 		try {
-			raw = chat.prompt().system(SYSTEM).user(question).call().entity(IntentClassification.class);
+			// Same prompt as ChatClient's .entity() (format instructions after the question), but the
+			// reply is read with ChatAnswers so a JSON object split across several parts stays whole.
+			String json = ChatAnswers.text(chat.prompt()
+					.system(SYSTEM)
+					.user(question + System.lineSeparator() + FORMAT.getFormat())
+					.call()
+					.chatResponse());
+			raw = json == null ? null : FORMAT.convert(json);
 		}
 		catch (RuntimeException ex) {
 			log.warn("Intent classification failed, using the document path: {}", ex.getMessage());

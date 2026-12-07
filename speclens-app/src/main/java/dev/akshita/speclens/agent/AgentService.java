@@ -137,6 +137,8 @@ public class AgentService {
 		String answer = generate(chat.prompt().system(AgentPrompts.TRACE_SYSTEM).user(userMessage));
 
 		if (AskService.isRefusal(answer)) {
+			log.info("Model found no answer to traceability question for {} (tracker calls: {}): {}", requirements,
+					tools.calls().size(), answer);
 			return AgentResponse.refused(q, null, RefusalReason.NOT_IN_SOURCES, Route.DOCUMENTS_AND_TRACKER, c,
 					tools.calls(), null);
 		}

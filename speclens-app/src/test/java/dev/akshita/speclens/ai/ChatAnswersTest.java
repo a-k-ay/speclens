@@ -26,14 +26,29 @@ class ChatAnswersTest {
 	}
 
 	@Test
+	void joinsAReplyThatGeminiSplitIntoSeveralParts() {
+		// Seen live: Spring AI makes one Generation per part, and getResult() returned only "Based on".
+		ChatResponse split = new ChatResponse(List.of(
+				generation("Based on", "STOP"),
+				generation(" CR-003, invoices are due within 48 hours [S1].", "STOP")));
+
+		assertThat(split.getResult().getOutput().getText()).isEqualTo("Based on");
+		assertThat(ChatAnswers.text(split)).isEqualTo("Based on CR-003, invoices are due within 48 hours [S1].");
+	}
+
+	@Test
 	void returnsNullForAnEmptyResponse() {
 		assertThat(ChatAnswers.text(null)).isNull();
 		assertThat(ChatAnswers.text(new ChatResponse(List.of()))).isNull();
 	}
 
 	private static ChatResponse response(String text, String finishReason) {
+		return new ChatResponse(List.of(generation(text, finishReason)));
+	}
+
+	private static Generation generation(String text, String finishReason) {
 		ChatGenerationMetadata metadata = ChatGenerationMetadata.builder().finishReason(finishReason).build();
-		return new ChatResponse(List.of(new Generation(new AssistantMessage(text), metadata)));
+		return new Generation(new AssistantMessage(text), metadata);
 	}
 
 }

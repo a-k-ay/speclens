@@ -80,6 +80,36 @@ function clearHistory(projectId) {
 
 // ---------- helpers ----------
 
+// In-app replacement for window.confirm and window.alert. A native <dialog> opened with
+// showModal() is centred, dims the page behind it (::backdrop), keeps keyboard focus inside
+// and closes on Esc. Text goes in with textContent, so file and project names can't inject markup.
+const dialog = {
+  el: $("dialog"), title: $("dialog-title"), message: $("dialog-message"), ok: $("dialog-ok"), cancel: $("dialog-cancel"),
+};
+
+function showDialog({ title, message, okLabel = "OK", cancelLabel = "Cancel", danger = false }) {
+  dialog.title.textContent = title;
+  dialog.message.textContent = message;
+  dialog.ok.textContent = okLabel;
+  dialog.ok.classList.toggle("btn-danger", danger);
+  dialog.cancel.hidden = cancelLabel === null;
+  if (cancelLabel !== null) dialog.cancel.textContent = cancelLabel;
+  dialog.el.returnValue = "";
+  dialog.el.showModal();
+  // For destructive actions the safe choice gets focus, so a stray Enter doesn't delete anything.
+  (danger ? dialog.cancel : dialog.ok).focus();
+  return new Promise((resolve) => {
+    dialog.el.addEventListener("close", () => resolve(dialog.el.returnValue === "ok"), { once: true });
+  });
+}
+
+const showError = (title, message) => showDialog({ title, message, cancelLabel: null });
+
+// A click on the dimmed backdrop (outside the box) counts as Cancel.
+dialog.el.addEventListener("click", (event) => {
+  if (event.target === dialog.el) dialog.el.close();
+});
+
 function escapeHtml(text) {
   return String(text ?? "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
@@ -174,7 +204,7 @@ function addQuestion(text) {
 function addLoading() {
   const div = document.createElement("div");
   div.className = "msg msg-loading";
-  div.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Working out where to look, then searching...</span>';
+  div.innerHTML = '<span class="scanbox" aria-hidden="true"></span><span>Working out where to look, then searching...</span>';
   els.thread.appendChild(div);
   scrollToBottom();
   return div;
@@ -188,9 +218,9 @@ function renderRoute(response) {
   const confidence = typeof response.intentConfidence === "number" ? response.intentConfidence.toFixed(2) : "";
   return `
     <div class="route-bar">
+      <span class="route-meta node" title="What the intent classifier decided, and its confidence">${escapeHtml(intent)}${confidence ? ` · ${confidence}` : ""}</span>
+      <span class="wire" aria-hidden="true"></span>
       <span class="route-badge route-${escapeHtml(response.route)}">${escapeHtml(ROUTE_LABELS[response.route] ?? response.route)}</span>
-      <span class="route-meta" title="What the intent classifier decided, and its confidence">
-        ${escapeHtml(intent)}${confidence ? ` · ${confidence}` : ""}</span>
       ${response.routedByFallback ? '<span class="route-meta fallback" title="Below the confidence threshold, questions use the document path">low confidence → documents</span>' : ""}
     </div>
     ${response.notice ? `<p class="notice">${escapeHtml(response.notice)}</p>` : ""}`;
@@ -222,6 +252,7 @@ function renderAnswer(response) {
   if (!response.answered) {
     div.className = "msg msg-answer msg-refused";
     div.innerHTML = `
+      <span class="stamp" aria-hidden="true">Not answered<small>checked · refused</small></span>
       ${renderRoute(response)}
       <p class="refusal-title">${escapeHtml(response.answer)}</p>
       <p class="refusal-reason">${escapeHtml(REFUSAL_EXPLANATIONS[response.refusalReason] || "")}</p>
@@ -469,15 +500,20 @@ $("delete-project").addEventListener("click", async () => {
   const project = projectList.find((p) => String(p.id) === els.project.value);
   if (!project) return;
   const docCount = els.documents.querySelectorAll("li[data-id]").length;
-  const ok = window.confirm(`Delete the project "${project.name}" and its ${docCount} document(s)?\n\n`
-    + "This removes the documents and their search index for good. It can't be undone.");
+  const ok = await showDialog({
+    title: "Delete this project?",
+    message: `"${project.name}" and its ${docCount} document(s) will be removed, with their search index.\n\n`
+      + "This can't be undone.",
+    okLabel: "Delete project",
+    danger: true,
+  });
   if (!ok) return;
   try {
     await api(`/api/projects/${project.id}`, { method: "DELETE" });
     clearHistory(project.id);
     await loadProjects();
   } catch (error) {
-    window.alert(error.message);
+    showError("Couldn't delete the project", error.message);
   }
 });
 
@@ -501,19 +537,24 @@ els.documents.addEventListener("click", async (event) => {
   const button = event.target.closest("button.delete-doc");
   if (!button) return;
   const item = button.closest("li");
-  const ok = window.confirm(`Delete "${item.dataset.name}" from this project?\n\n`
-    + "Its passages will no longer be searched. Earlier answers in this chat keep their quoted passages.");
+  const ok = await showDialog({
+    title: "Delete this document?",
+    message: `"${item.dataset.name}" will be removed from this project and its passages will no longer be searched.\n\n`
+      + "Earlier answers in this chat keep their quoted passages.",
+    okLabel: "Delete document",
+    danger: true,
+  });
   if (!ok) return;
   try {
     await api(`/api/projects/${els.project.value}/documents/${item.dataset.id}`, { method: "DELETE" });
     await loadDocuments();
   } catch (error) {
-    window.alert(error.message);
+    showError("Couldn't delete the document", error.message);
   }
 });
 
 $("refresh-docs").addEventListener("click", () => {
-  loadDocuments().catch((error) => window.alert(error.message));
+  loadDocuments().catch((error) => showError("Couldn't load the documents", error.message));
 });
 
 els.project.addEventListener("change", () => {
@@ -524,9 +565,12 @@ els.project.addEventListener("change", () => {
 
 // ---------- new chat and export ----------
 
-$("new-chat").addEventListener("click", () => {
-  if (chatHistory.length && !window.confirm("Start a new chat? This conversation will be removed from this browser.\n\n"
-      + "Use Export first if you want to keep it.")) {
+$("new-chat").addEventListener("click", async () => {
+  if (chatHistory.length && !await showDialog({
+    title: "Start a new chat?",
+    message: "This conversation will be removed from this browser. Use Export first if you want to keep it.",
+    okLabel: "Start new chat",
+  })) {
     return;
   }
   clearHistory(els.project.value);
@@ -615,18 +659,22 @@ async function loadEvalSummary() {
   const docs = "https://github.com/a-k-ay/speclens/blob/main/docs/";
   try {
     const s = await api("/eval-summary.json");
-    let html = `Evaluation: retrieval hit@${s.k} <strong>${s.hitAtK}/${s.answerable}</strong> ·
-      correct citation <strong>${s.answeredWithExpectedCitation}/${s.answerable}</strong> ·
-      unanswerable refused <strong>${s.unanswerableRefused}/${s.unanswerable}</strong>`;
+    // One title-block cell per measured result. The values are numbers from our own JSON files.
+    const cell = (label, value) => `<div class="tb-cell"><small>${label}</small><b>${value}</b></div>`;
+    let html = '<div class="tb-cell tb-title"><small>Evaluation</small><b>SpecLens</b></div>'
+      + cell(`Right page in top ${s.k}`, `${s.hitAtK}/${s.answerable}`)
+      + cell("Cited correctly", `${s.answeredWithExpectedCitation}/${s.answerable}`)
+      + cell("Unanswerable refused", `${s.unanswerableRefused}/${s.unanswerable}`);
     try {
       const r = await api("/eval-routing-summary.json");
-      html += ` · routing <strong>${r.intentCorrect}/${r.questions}</strong> ·
-        invented tracker statuses shown <strong>${r.inventedShown}</strong>`;
+      html += cell("Routing correct", `${r.intentCorrect}/${r.questions}`)
+        + cell("Invented statuses shown", `${r.inventedShown}`);
     } catch {
       // No routing results published yet.
     }
-    html += ` · <a href="${docs}EVAL.md" target="_blank" rel="noopener">method</a>,
-      <a href="${docs}EVAL-ROUTING.md" target="_blank" rel="noopener">routing</a>`;
+    html += `<div class="tb-cell"><small>How it was measured</small>
+      <a href="${docs}EVAL.md" target="_blank" rel="noopener">method</a>
+      <a href="${docs}EVAL-ROUTING.md" target="_blank" rel="noopener">routing</a></div>`;
     els.evalSummary.innerHTML = html;
   } catch {
     els.evalSummary.textContent = "";

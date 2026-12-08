@@ -162,7 +162,8 @@ Each decision is recorded with its context, alternatives and trade-offs in [docs
 | Documents | Apache PDFBox (text and page images), Apache POI (DOCX) |
 | Tests | JUnit 5, Testcontainers (real pgvector in Docker), fake models that drive the real tool callbacks, so CI needs no API key; 150 tests |
 | CI / deploy | GitHub Actions; Docker (multi-stage, sized for 512 MB); Render + Neon |
-| Frontend | Plain HTML, CSS and JavaScript served by Spring Boot |
+| Frontend | Plain HTML, CSS and JavaScript served by Spring Boot; a blueprint ("drafting table") look drawn in CSS and inline SVG, with motion turned off for visitors who ask for reduced motion |
+| Fonts | [IBM Plex](https://github.com/IBM/plex) Sans, Sans Condensed and Mono, loaded from Google Fonts, under the SIL Open Font License 1.1 |
 
 **Safety on the public demo:** read-only mode (uploads, new projects and deletions return `403`,
 enforced on the server); read-only tracker tools with every argument validated before any call and

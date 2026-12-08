@@ -5,22 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SpecLens</title>
   <meta name="description" content="Ask questions about requirements documents. Every answer cites the document and page, and SpecLens says so when the answer isn't there.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%232f6fed' stroke-width='3.5'/%3E%3Cpath d='M19 19l8 8' stroke='%232f6fed' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e3a63'/%3E%3Ccircle cx='13' cy='13' r='8' fill='none' stroke='%23eef6ff' stroke-width='3'/%3E%3Cpath d='M19 19l8 8' stroke='%23eef6ff' stroke-width='3'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0e3a63">
+  <!-- IBM Plex Sans, Sans Condensed and Mono: SIL Open Font License 1.1 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
+  <div class="sheet">
   <header class="topbar">
     <div class="brand">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
-        <circle cx="13" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="3.5"/>
-        <path d="M19 19l8 8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+      <svg class="brand-mark" viewBox="0 0 46 46" aria-hidden="true">
+        <circle class="ring" cx="23" cy="23" r="21" fill="none" stroke="#a9d4ff" stroke-width="1" stroke-dasharray="4 3"/>
+        <circle cx="20" cy="20" r="10" fill="none" stroke="#eef6ff" stroke-width="2.5"/>
+        <path d="M27.5 27.5l9 9" stroke="#eef6ff" stroke-width="3"/>
+        <path d="M20 6v5M20 29v5M6 20h5M29 20h5" stroke="#a9d4ff" stroke-width="1"/>
       </svg>
       <div>
         <h1>SpecLens</h1>
         <p class="tagline">Ask your requirements documents and project tracker. Every answer cites its source.</p>
       </div>
     </div>
-    <a class="gh-link" href="https://github.com/a-k-ay/speclens" target="_blank" rel="noopener">Source on GitHub</a>
+    <a class="gh-link" href="https://github.com/a-k-ay/speclens" target="_blank" rel="noopener">Source on GitHub &#8599;</a>
   </header>
 
   <main class="layout">
@@ -93,14 +101,27 @@
     </section>
   </main>
 
-  <footer class="footer">
-    <span id="eval-summary" class="muted"></span>
+  <footer class="footer" aria-label="Evaluation results">
+    <div id="eval-summary" class="title-cells"></div>
   </footer>
+  </div>
+
+  <!-- In-app confirmation and error box, opened with showModal() from app.js. -->
+  <dialog id="dialog" class="dialog" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+    <form method="dialog">
+      <h2 id="dialog-title"></h2>
+      <p id="dialog-message"></p>
+      <div class="dialog-actions">
+        <button id="dialog-cancel" value="cancel" class="btn btn-secondary">Cancel</button>
+        <button id="dialog-ok" value="ok" class="btn btn-primary">OK</button>
+      </div>
+    </form>
+  </dialog>
 
   <template id="tpl-question">
     <div class="msg msg-question"><p></p></div>
   </template>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

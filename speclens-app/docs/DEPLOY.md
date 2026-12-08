@@ -35,9 +35,10 @@ and migration V1 runs `CREATE EXTENSION IF NOT EXISTS vector`.
    [`render.yaml`](../../render.yaml) and proposes a free Docker web service in the
    **Frankfurt** region, built from the `speclens-app` folder.
 
-   **Don't pick Singapore.** The Gemini API rejects calls from servers there with
-   `400 . User location is not supported for the API use.` See
-   [ADR 0013](adr/0013-deploy-region-frankfurt.md). Render can't move a service to another
+   **Don't pick Singapore.** On 2026-12-07 the Gemini API rejected every call from our
+   Singapore service with `400 . User location is not supported for the API use.`, even though
+   Google's list of available countries includes Singapore. The reason is unknown; Frankfurt
+   works. See [ADR 0013](adr/0013-deploy-region-frankfurt.md). Render can't move a service to another
    region later; you would have to create a new one.
 3. Fill in the secret values it asks for:
 
@@ -87,6 +88,6 @@ The real reason is in the Render log, not on the screen. In **Logs**, search for
 
 | Message | Meaning |
 |---|---|
-| `User location is not supported for the API use` | The server's region isn't served by the Gemini API; see ADR 0013 |
+| `User location is not supported for the API use` | Gemini rejected calls from the server's location. Seen from Render's Singapore region (reason unknown); moving the service to Frankfurt fixed it. See ADR 0013 |
 | `API key not valid` | Wrong or deleted `GEMINI_API_KEY` |
 | `429` / `RESOURCE_EXHAUSTED` | Free-tier quota used up; wait or use a paid key |

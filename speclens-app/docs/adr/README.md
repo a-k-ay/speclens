@@ -16,4 +16,4 @@ Short records of decisions that shaped SpecLens: the context, what was decided, 
 | [0010](0010-classify-then-act.md) | Classify the question first, then act (instead of a free-running agent) | Accepted |
 | [0011](0011-mock-tracker-behind-http.md) | A mock project tracker, called over a real HTTP boundary | Accepted |
 | [0012](0012-read-only-tools-and-failure-handling.md) | Read-only tracker tools, validated arguments, and graceful failure | Accepted |
-| [0013](0013-deploy-region-frankfurt.md) | Run the app in Render's Frankfurt region (Gemini does not serve Singapore) | Accepted |
+| [0013](0013-deploy-region-frankfurt.md) | Run the app in Render's Frankfurt region (Gemini rejected calls from the Singapore service; reason unknown) | Accepted |
